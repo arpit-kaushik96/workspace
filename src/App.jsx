@@ -1,54 +1,57 @@
-import { useEffect, useState } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { CartProvider, AuthProvider } from "./context/AppContext";
+import Header from "./components/Header";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+// Pages
+import Home from "./pages/Home";
+import ProductDetail from "./pages/ProductDetail";
+import Cart from "./pages/Cart";
+import Login from "./pages/Login";
+import Checkout from "./pages/Checkout";
+import OrderConfirmation from "./pages/OrderConfirmation";
+
+// Create a client for React Query
+const queryClient = new QueryClient();
 
 export default function App() {
-  const [products, setProducts] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    fetch("http://localhost:5174/api/products")
-      .then((res) => res.json())
-      .then((data) => {
-        setProducts(data);
-      })
-      .catch((err) => {
-        setError(err);
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
-  }, []);
-
-  if (isLoading) return <p className="p-6 text-slate-600">Loading products…</p>;
-  if (error) return <p className="p-6 text-red-600">Error: {error.message}</p>;
-
   return (
-    <div className="max-w-5xl mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-6">React Retail</h1>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {products.map((p) => (
-          <div
-            key={p.id}
-            className="border rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow"
-          >
-            <div className="h-40 bg-slate-100 rounded mb-3 flex items-center justify-center">
-              <img
-                src={p.image}
-                alt={p.title}
-                className="object-cover h-full w-full rounded"
-              />
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <AuthProvider>
+          <CartProvider>
+            <div className="min-h-screen bg-white flex flex-col">
+              <Header />
+              <main className="flex-1">
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/product/:id" element={<ProductDetail />} />
+                  <Route path="/cart" element={<Cart />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route
+                    path="/checkout"
+                    element={
+                      <ProtectedRoute>
+                        <Checkout />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/order-confirmation/:id"
+                    element={<OrderConfirmation />}
+                  />
+                </Routes>
+              </main>
+              <footer className="border-t border-slate-200 bg-slate-50 py-6">
+                <div className="max-w-5xl mx-auto px-6 text-center text-slate-600 text-sm">
+                  <p>&copy; 2025 React Retail. All rights reserved.</p>
+                </div>
+              </footer>
             </div>
-
-            <h2 className="font-semibold text-slate-800">{p.title}</h2>
-            <p className="text-slate-500 text-sm">{p.category}</p>
-
-            <p className="mt-2 font-semibold text-slate-900">
-              ${p.price.toFixed(2)}
-            </p>
-          </div>
-        ))}
-      </div>
-    </div>
+          </CartProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </QueryClientProvider>
   );
 }

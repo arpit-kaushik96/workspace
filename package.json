@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:api": "node api/server.js",
     "build": "vite build",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
     "lint": "eslint .",
     "preview": "vite build && vite preview"
   },
