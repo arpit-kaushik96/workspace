@@ -18,3 +18,25 @@ body {
   min-width: 320px;
   min-height: 100vh;
 }
+
+/* Smooth transitions */
+button {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Focus styles for accessibility */
+button:focus-visible,
+input:focus-visible,
+a:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgb(59, 130, 246);
+  outline-offset: 2px;
+}
+
+/* Product grid responsive improvements */
+@media (max-width: 768px) {
+  .grid {
+    gap: 1rem;
+  }
+}
+

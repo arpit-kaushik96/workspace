@@ -6,6 +6,11 @@ export default defineConfig({
 
   base: "./",
 
+  server: {
+    port: 5173,
+    strictPort: false,
+  },
+
   preview: {
     host: "0.0.0.0",
     port: 3001,
